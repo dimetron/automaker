@@ -21,7 +21,7 @@ const parser = new XMLParser({
   ignoreAttributes: true,
   trimValues: true,
   // Preserve arrays for elements that can have multiple values
-  isArray: (name) => {
+  isArray: (name: string) => {
     return [
       'technology',
       'capability',
