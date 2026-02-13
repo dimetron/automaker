@@ -549,6 +549,24 @@ export abstract class CliProvider extends BaseProvider {
         const normalized = this.normalizeEvent(rawEvent);
         if (normalized) {
           yield normalized;
+        } else {
+          // Fallback: if normalizeEvent doesn't handle subprocess-level events,
+          // handle error and stderr events directly so they're never silently dropped
+          const raw = rawEvent as { type?: string; error?: string; text?: string };
+          if (raw.type === 'error') {
+            yield {
+              type: 'error' as const,
+              error: raw.error || 'Unknown subprocess error',
+            };
+          } else if (raw.type === 'stderr') {
+            yield {
+              type: 'assistant' as const,
+              message: {
+                role: 'assistant' as const,
+                content: [{ type: 'text' as const, text: `[stderr] ${raw.text || ''}` }],
+              },
+            };
+          }
         }
       }
     } catch (error) {

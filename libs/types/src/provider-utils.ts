@@ -24,7 +24,7 @@ export const PROVIDER_PREFIXES = {
  * With canonical model IDs, Cursor models always have 'cursor-' prefix.
  * Legacy IDs without prefix are handled by migration utilities.
  *
- * @param model - Model string to check (e.g., "cursor-auto", "cursor-composer-1")
+ * @param model - Model string to check (e.g., "cursor-auto", "cursor-composer-1.5")
  * @returns true if the model is a Cursor model
  */
 export function isCursorModel(model: string | undefined | null): boolean {
@@ -173,7 +173,7 @@ export function getModelProvider(model: string | undefined | null): ModelProvide
  * @returns Model string without provider prefix
  *
  * @example
- * stripProviderPrefix('cursor-composer-1') // 'composer-1'
+ * stripProviderPrefix('cursor-composer-1.5') // 'composer-1.5'
  * stripProviderPrefix('sonnet') // 'sonnet'
  */
 export function stripProviderPrefix(model: string): string {
@@ -195,8 +195,8 @@ export function stripProviderPrefix(model: string): string {
  * @returns Model string with provider prefix
  *
  * @example
- * addProviderPrefix('composer-1', 'cursor') // 'cursor-composer-1'
- * addProviderPrefix('cursor-composer-1', 'cursor') // 'cursor-composer-1' (no change)
+ * addProviderPrefix('composer-1.5', 'cursor') // 'cursor-composer-1.5'
+ * addProviderPrefix('cursor-composer-1.5', 'cursor') // 'cursor-composer-1.5' (no change)
  * addProviderPrefix('gpt-5.2', 'codex') // 'codex-gpt-5.2'
  * addProviderPrefix('sonnet', 'claude') // 'sonnet' (Claude doesn't use prefix)
  */
@@ -282,7 +282,7 @@ export function normalizeModelString(model: string | undefined | null): string {
  * Validate that a model ID does not contain a provider prefix
  *
  * Providers should receive bare model IDs (e.g., "gpt-5.1-codex-max", "composer-1")
- * without provider prefixes (e.g., NOT "codex-gpt-5.1-codex-max", NOT "cursor-composer-1").
+ * without provider prefixes (e.g., NOT "codex-gpt-5.1-codex-max", NOT "cursor-composer-1.5").
  *
  * This validation ensures the ProviderFactory properly stripped prefixes before
  * passing models to providers.

@@ -114,9 +114,9 @@ describe('model-resolver', () => {
 
     describe('with Cursor models', () => {
       it('should pass through cursor-prefixed model unchanged', () => {
-        const result = resolveModelString('cursor-composer-1');
+        const result = resolveModelString('cursor-composer-1.5');
 
-        expect(result).toBe('cursor-composer-1');
+        expect(result).toBe('cursor-composer-1.5');
         expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('Using Cursor model'));
       });
 
@@ -132,13 +132,13 @@ describe('model-resolver', () => {
         expect(result).toBe('cursor-gpt-4o');
       });
 
-      it('should add cursor- prefix to bare Cursor model IDs', () => {
+      it('should migrate legacy bare Cursor model IDs to new canonical', () => {
         const result = resolveModelString('composer-1');
 
-        expect(result).toBe('cursor-composer-1');
+        expect(result).toBe('cursor-composer-1.5');
         // Legacy bare IDs are migrated to canonical prefixed format
         expect(consoleLogSpy).toHaveBeenCalledWith(
-          expect.stringContaining('Migrated legacy ID: "composer-1" -> "cursor-composer-1"')
+          expect.stringContaining('Migrated legacy ID: "composer-1" -> "cursor-composer-1.5"')
         );
       });
 
@@ -484,12 +484,12 @@ describe('model-resolver', () => {
 
       it('should handle full Claude model string in entry', () => {
         const entry: PhaseModelEntry = {
-          model: 'claude-opus-4-5-20251101',
+          model: 'claude-opus-4-6',
           thinkingLevel: 'high',
         };
         const result = resolvePhaseModel(entry);
 
-        expect(result.model).toBe('claude-opus-4-5-20251101');
+        expect(result.model).toBe('claude-opus-4-6');
         expect(result.thinkingLevel).toBe('high');
       });
     });
@@ -509,7 +509,7 @@ describe('model-resolver', () => {
         const entry: PhaseModelEntry = { model: 'composer-1', thinkingLevel: 'high' };
         const result = resolvePhaseModel(entry);
 
-        expect(result.model).toBe('cursor-composer-1');
+        expect(result.model).toBe('cursor-composer-1.5');
         expect(result.thinkingLevel).toBe('high');
       });
 

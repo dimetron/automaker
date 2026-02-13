@@ -1,48 +1,41 @@
 /**
  * Cursor CLI Model IDs
- * Reference: https://cursor.com/docs
+ * Reference: https://cursor.com/docs/models (Feb 2026)
  *
  * All Cursor model IDs use 'cursor-' prefix for consistent provider routing.
- * This prevents naming collisions (e.g., cursor-gpt-5.2-codex vs codex-gpt-5.2-codex).
+ * This prevents naming collisions (e.g., cursor-gpt-5.2 vs codex-gpt-5.2).
  */
 export type CursorModelId =
   | 'cursor-auto' // Auto-select best model
-  | 'cursor-composer-1' // Cursor Composer agent model
+  | 'cursor-composer-1.5' // Cursor Composer 1.5 agent model
   | 'cursor-sonnet-4.5' // Claude Sonnet 4.5
   | 'cursor-sonnet-4.5-thinking' // Claude Sonnet 4.5 with extended thinking
-  | 'cursor-opus-4.5' // Claude Opus 4.5
-  | 'cursor-opus-4.5-thinking' // Claude Opus 4.5 with extended thinking
-  | 'cursor-opus-4.1' // Claude Opus 4.1
+  | 'cursor-opus-4.6' // Claude Opus 4.6 (latest)
+  | 'cursor-opus-4.6-thinking' // Claude Opus 4.6 with extended thinking
   | 'cursor-gemini-3-pro' // Gemini 3 Pro
   | 'cursor-gemini-3-flash' // Gemini 3 Flash
   | 'cursor-gpt-5.2' // GPT-5.2 via Cursor
-  | 'cursor-gpt-5.1' // GPT-5.1 via Cursor
-  | 'cursor-gpt-5.2-high' // GPT-5.2 High via Cursor
-  | 'cursor-gpt-5.1-high' // GPT-5.1 High via Cursor
-  | 'cursor-gpt-5.1-codex' // GPT-5.1 Codex via Cursor
-  | 'cursor-gpt-5.1-codex-high' // GPT-5.1 Codex High via Cursor
-  | 'cursor-gpt-5.1-codex-max' // GPT-5.1 Codex Max via Cursor
-  | 'cursor-gpt-5.1-codex-max-high' // GPT-5.1 Codex Max High via Cursor
-  | 'cursor-gpt-5.2-codex' // GPT-5.2 Codex via Cursor
-  | 'cursor-gpt-5.2-codex-high' // GPT-5.2 Codex High via Cursor
-  | 'cursor-gpt-5.2-codex-max' // GPT-5.2 Codex Max via Cursor
-  | 'cursor-gpt-5.2-codex-max-high' // GPT-5.2 Codex Max High via Cursor
-  | 'cursor-grok'; // Grok
+  | 'cursor-gpt-5.3-codex' // GPT-5.3 Codex via Cursor
+  | 'cursor-grok-code'; // Grok Code
 
 /**
- * Legacy Cursor model IDs (without prefix) for migration support
+ * Legacy Cursor model IDs (without prefix or from older versions) for migration support
  */
 export type LegacyCursorModelId =
   | 'auto'
   | 'composer-1'
+  | 'composer-1.5'
   | 'sonnet-4.5'
   | 'sonnet-4.5-thinking'
   | 'opus-4.5'
   | 'opus-4.5-thinking'
+  | 'opus-4.6'
+  | 'opus-4.6-thinking'
   | 'opus-4.1'
   | 'gemini-3-pro'
   | 'gemini-3-flash'
-  | 'grok';
+  | 'grok'
+  | 'grok-code';
 
 /**
  * Cursor model metadata
@@ -59,6 +52,7 @@ export interface CursorModelConfig {
 /**
  * Complete model map for Cursor CLI
  * All keys use 'cursor-' prefix for consistent provider routing.
+ * Updated to match https://cursor.com/docs/models (Feb 2026)
  */
 export const CURSOR_MODEL_MAP: Record<CursorModelId, CursorModelConfig> = {
   'cursor-auto': {
@@ -68,11 +62,11 @@ export const CURSOR_MODEL_MAP: Record<CursorModelId, CursorModelConfig> = {
     hasThinking: false,
     supportsVision: false, // Vision not yet supported by Cursor CLI
   },
-  'cursor-composer-1': {
-    id: 'cursor-composer-1',
-    label: 'Composer 1',
-    description: 'Cursor Composer agent model optimized for multi-file edits',
-    hasThinking: false,
+  'cursor-composer-1.5': {
+    id: 'cursor-composer-1.5',
+    label: 'Composer 1.5',
+    description: 'Cursor Composer 1.5 agent model optimized for multi-file edits',
+    hasThinking: true,
     supportsVision: false,
   },
   'cursor-sonnet-4.5': {
@@ -89,25 +83,18 @@ export const CURSOR_MODEL_MAP: Record<CursorModelId, CursorModelConfig> = {
     hasThinking: true,
     supportsVision: false,
   },
-  'cursor-opus-4.5': {
-    id: 'cursor-opus-4.5',
-    label: 'Claude Opus 4.5',
-    description: 'Anthropic Claude Opus 4.5 via Cursor',
+  'cursor-opus-4.6': {
+    id: 'cursor-opus-4.6',
+    label: 'Claude Opus 4.6',
+    description: 'Anthropic Claude Opus 4.6 — most intelligent model for agents and coding',
     hasThinking: false,
     supportsVision: false,
   },
-  'cursor-opus-4.5-thinking': {
-    id: 'cursor-opus-4.5-thinking',
-    label: 'Claude Opus 4.5 (Thinking)',
-    description: 'Claude Opus 4.5 with extended thinking enabled',
+  'cursor-opus-4.6-thinking': {
+    id: 'cursor-opus-4.6-thinking',
+    label: 'Claude Opus 4.6 (Thinking)',
+    description: 'Claude Opus 4.6 with extended thinking enabled',
     hasThinking: true,
-    supportsVision: false,
-  },
-  'cursor-opus-4.1': {
-    id: 'cursor-opus-4.1',
-    label: 'Claude Opus 4.1',
-    description: 'Anthropic Claude Opus 4.1 via Cursor',
-    hasThinking: false,
     supportsVision: false,
   },
   'cursor-gemini-3-pro': {
@@ -131,87 +118,17 @@ export const CURSOR_MODEL_MAP: Record<CursorModelId, CursorModelConfig> = {
     hasThinking: false,
     supportsVision: false,
   },
-  'cursor-gpt-5.1': {
-    id: 'cursor-gpt-5.1',
-    label: 'GPT-5.1',
-    description: 'OpenAI GPT-5.1 via Cursor',
+  'cursor-gpt-5.3-codex': {
+    id: 'cursor-gpt-5.3-codex',
+    label: 'GPT-5.3 Codex',
+    description: 'OpenAI GPT-5.3 Codex — optimized for code generation',
     hasThinking: false,
     supportsVision: false,
   },
-  'cursor-gpt-5.2-high': {
-    id: 'cursor-gpt-5.2-high',
-    label: 'GPT-5.2 High',
-    description: 'OpenAI GPT-5.2 with high compute',
-    hasThinking: false,
-    supportsVision: false,
-  },
-  'cursor-gpt-5.1-high': {
-    id: 'cursor-gpt-5.1-high',
-    label: 'GPT-5.1 High',
-    description: 'OpenAI GPT-5.1 with high compute',
-    hasThinking: false,
-    supportsVision: false,
-  },
-  'cursor-gpt-5.1-codex': {
-    id: 'cursor-gpt-5.1-codex',
-    label: 'GPT-5.1 Codex',
-    description: 'OpenAI GPT-5.1 Codex for code generation',
-    hasThinking: false,
-    supportsVision: false,
-  },
-  'cursor-gpt-5.1-codex-high': {
-    id: 'cursor-gpt-5.1-codex-high',
-    label: 'GPT-5.1 Codex High',
-    description: 'OpenAI GPT-5.1 Codex with high compute',
-    hasThinking: false,
-    supportsVision: false,
-  },
-  'cursor-gpt-5.1-codex-max': {
-    id: 'cursor-gpt-5.1-codex-max',
-    label: 'GPT-5.1 Codex Max',
-    description: 'OpenAI GPT-5.1 Codex Max capacity',
-    hasThinking: false,
-    supportsVision: false,
-  },
-  'cursor-gpt-5.1-codex-max-high': {
-    id: 'cursor-gpt-5.1-codex-max-high',
-    label: 'GPT-5.1 Codex Max High',
-    description: 'OpenAI GPT-5.1 Codex Max with high compute',
-    hasThinking: false,
-    supportsVision: false,
-  },
-  'cursor-gpt-5.2-codex': {
-    id: 'cursor-gpt-5.2-codex',
-    label: 'GPT-5.2 Codex',
-    description: 'OpenAI GPT-5.2 Codex for code generation',
-    hasThinking: false,
-    supportsVision: false,
-  },
-  'cursor-gpt-5.2-codex-high': {
-    id: 'cursor-gpt-5.2-codex-high',
-    label: 'GPT-5.2 Codex High',
-    description: 'OpenAI GPT-5.2 Codex with high compute',
-    hasThinking: false,
-    supportsVision: false,
-  },
-  'cursor-gpt-5.2-codex-max': {
-    id: 'cursor-gpt-5.2-codex-max',
-    label: 'GPT-5.2 Codex Max',
-    description: 'OpenAI GPT-5.2 Codex Max capacity',
-    hasThinking: false,
-    supportsVision: false,
-  },
-  'cursor-gpt-5.2-codex-max-high': {
-    id: 'cursor-gpt-5.2-codex-max-high',
-    label: 'GPT-5.2 Codex Max High',
-    description: 'OpenAI GPT-5.2 Codex Max with high compute',
-    hasThinking: false,
-    supportsVision: false,
-  },
-  'cursor-grok': {
-    id: 'cursor-grok',
-    label: 'Grok',
-    description: 'xAI Grok via Cursor',
+  'cursor-grok-code': {
+    id: 'cursor-grok-code',
+    label: 'Grok Code',
+    description: 'xAI Grok Code via Cursor',
     hasThinking: false,
     supportsVision: false,
   },
@@ -219,18 +136,49 @@ export const CURSOR_MODEL_MAP: Record<CursorModelId, CursorModelConfig> = {
 
 /**
  * Map from legacy model IDs to canonical prefixed IDs
+ * Includes both bare IDs (without cursor- prefix) and
+ * old canonical IDs that have been renamed/replaced.
  */
 export const LEGACY_CURSOR_MODEL_MAP: Record<LegacyCursorModelId, CursorModelId> = {
   auto: 'cursor-auto',
-  'composer-1': 'cursor-composer-1',
+  'composer-1': 'cursor-composer-1.5', // Composer 1 → 1.5
+  'composer-1.5': 'cursor-composer-1.5',
   'sonnet-4.5': 'cursor-sonnet-4.5',
   'sonnet-4.5-thinking': 'cursor-sonnet-4.5-thinking',
-  'opus-4.5': 'cursor-opus-4.5',
-  'opus-4.5-thinking': 'cursor-opus-4.5-thinking',
-  'opus-4.1': 'cursor-opus-4.1',
+  'opus-4.5': 'cursor-opus-4.6', // Opus 4.5 → 4.6
+  'opus-4.5-thinking': 'cursor-opus-4.6-thinking', // Opus 4.5 thinking → 4.6 thinking
+  'opus-4.6': 'cursor-opus-4.6',
+  'opus-4.6-thinking': 'cursor-opus-4.6-thinking',
+  'opus-4.1': 'cursor-opus-4.6', // Opus 4.1 → 4.6
   'gemini-3-pro': 'cursor-gemini-3-pro',
   'gemini-3-flash': 'cursor-gemini-3-flash',
-  grok: 'cursor-grok',
+  grok: 'cursor-grok-code', // Grok → Grok Code
+  'grok-code': 'cursor-grok-code',
+};
+
+/**
+ * Map from old canonical cursor model IDs to new ones
+ * Used for migrating settings that stored the old cursor-prefixed IDs
+ */
+export const DEPRECATED_CURSOR_MODEL_MAP: Record<string, CursorModelId> = {
+  // Renamed/replaced models
+  'cursor-composer-1': 'cursor-composer-1.5',
+  'cursor-opus-4.5': 'cursor-opus-4.6',
+  'cursor-opus-4.5-thinking': 'cursor-opus-4.6-thinking',
+  'cursor-opus-4.1': 'cursor-opus-4.6',
+  'cursor-grok': 'cursor-grok-code',
+  // Removed GPT variants → map to closest available
+  'cursor-gpt-5.1': 'cursor-gpt-5.2',
+  'cursor-gpt-5.1-high': 'cursor-gpt-5.2',
+  'cursor-gpt-5.2-high': 'cursor-gpt-5.2',
+  'cursor-gpt-5.1-codex': 'cursor-gpt-5.3-codex',
+  'cursor-gpt-5.1-codex-high': 'cursor-gpt-5.3-codex',
+  'cursor-gpt-5.1-codex-max': 'cursor-gpt-5.3-codex',
+  'cursor-gpt-5.1-codex-max-high': 'cursor-gpt-5.3-codex',
+  'cursor-gpt-5.2-codex': 'cursor-gpt-5.3-codex',
+  'cursor-gpt-5.2-codex-high': 'cursor-gpt-5.3-codex',
+  'cursor-gpt-5.2-codex-max': 'cursor-gpt-5.3-codex',
+  'cursor-gpt-5.2-codex-max-high': 'cursor-gpt-5.3-codex',
 };
 
 /**
@@ -256,7 +204,7 @@ export function getAllCursorModelIds(): CursorModelId[] {
 
 // ============================================================================
 // Model Grouping System
-// Groups related model variants (e.g., gpt-5.2 + gpt-5.2-high) for UI display
+// Groups related model variants (e.g., sonnet-4.5 + sonnet-4.5-thinking) for UI display
 // ============================================================================
 
 /**
@@ -290,94 +238,6 @@ export interface GroupedModel {
  * All variant IDs use 'cursor-' prefix for consistent provider routing.
  */
 export const CURSOR_MODEL_GROUPS: GroupedModel[] = [
-  // GPT-5.2 group (compute levels)
-  {
-    baseId: 'cursor-gpt-5.2-group',
-    label: 'GPT-5.2',
-    description: 'OpenAI GPT-5.2 via Cursor',
-    variantType: 'compute',
-    variants: [
-      { id: 'cursor-gpt-5.2', label: 'Standard', description: 'Default compute level' },
-      {
-        id: 'cursor-gpt-5.2-high',
-        label: 'High',
-        description: 'High compute level',
-        badge: 'More tokens',
-      },
-    ],
-  },
-  // GPT-5.1 group (compute levels)
-  {
-    baseId: 'cursor-gpt-5.1-group',
-    label: 'GPT-5.1',
-    description: 'OpenAI GPT-5.1 via Cursor',
-    variantType: 'compute',
-    variants: [
-      { id: 'cursor-gpt-5.1', label: 'Standard', description: 'Default compute level' },
-      {
-        id: 'cursor-gpt-5.1-high',
-        label: 'High',
-        description: 'High compute level',
-        badge: 'More tokens',
-      },
-    ],
-  },
-  // GPT-5.1 Codex group (capacity + compute matrix)
-  {
-    baseId: 'cursor-gpt-5.1-codex-group',
-    label: 'GPT-5.1 Codex',
-    description: 'OpenAI GPT-5.1 Codex for code generation',
-    variantType: 'capacity',
-    variants: [
-      { id: 'cursor-gpt-5.1-codex', label: 'Standard', description: 'Default capacity' },
-      {
-        id: 'cursor-gpt-5.1-codex-high',
-        label: 'High',
-        description: 'High compute',
-        badge: 'Compute',
-      },
-      {
-        id: 'cursor-gpt-5.1-codex-max',
-        label: 'Max',
-        description: 'Maximum capacity',
-        badge: 'Capacity',
-      },
-      {
-        id: 'cursor-gpt-5.1-codex-max-high',
-        label: 'Max High',
-        description: 'Max capacity + high compute',
-        badge: 'Premium',
-      },
-    ],
-  },
-  // GPT-5.2 Codex group (capacity + compute matrix)
-  {
-    baseId: 'cursor-gpt-5.2-codex-group',
-    label: 'GPT-5.2 Codex',
-    description: 'OpenAI GPT-5.2 Codex for code generation',
-    variantType: 'capacity',
-    variants: [
-      { id: 'cursor-gpt-5.2-codex', label: 'Standard', description: 'Default capacity' },
-      {
-        id: 'cursor-gpt-5.2-codex-high',
-        label: 'High',
-        description: 'High compute',
-        badge: 'Compute',
-      },
-      {
-        id: 'cursor-gpt-5.2-codex-max',
-        label: 'Max',
-        description: 'Maximum capacity',
-        badge: 'Capacity',
-      },
-      {
-        id: 'cursor-gpt-5.2-codex-max-high',
-        label: 'Max High',
-        description: 'Max capacity + high compute',
-        badge: 'Premium',
-      },
-    ],
-  },
   // Sonnet 4.5 group (thinking mode)
   {
     baseId: 'cursor-sonnet-4.5-group',
@@ -394,16 +254,16 @@ export const CURSOR_MODEL_GROUPS: GroupedModel[] = [
       },
     ],
   },
-  // Opus 4.5 group (thinking mode)
+  // Opus 4.6 group (thinking mode)
   {
-    baseId: 'cursor-opus-4.5-group',
-    label: 'Claude Opus 4.5',
-    description: 'Anthropic Claude Opus 4.5 via Cursor',
+    baseId: 'cursor-opus-4.6-group',
+    label: 'Claude Opus 4.6',
+    description: 'Anthropic Claude Opus 4.6 — most intelligent model for agents and coding',
     variantType: 'thinking',
     variants: [
-      { id: 'cursor-opus-4.5', label: 'Standard', description: 'Fast responses' },
+      { id: 'cursor-opus-4.6', label: 'Standard', description: 'Fast responses' },
       {
-        id: 'cursor-opus-4.5-thinking',
+        id: 'cursor-opus-4.6-thinking',
         label: 'Thinking',
         description: 'Extended reasoning',
         badge: 'Reasoning',
@@ -418,11 +278,12 @@ export const CURSOR_MODEL_GROUPS: GroupedModel[] = [
  */
 export const STANDALONE_CURSOR_MODELS: CursorModelId[] = [
   'cursor-auto',
-  'cursor-composer-1',
-  'cursor-opus-4.1',
+  'cursor-composer-1.5',
   'cursor-gemini-3-pro',
   'cursor-gemini-3-flash',
-  'cursor-grok',
+  'cursor-gpt-5.2',
+  'cursor-gpt-5.3-codex',
+  'cursor-grok-code',
 ];
 
 /**

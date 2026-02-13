@@ -80,9 +80,10 @@ export function getModelDisplayName(model: ModelAlias | string): string {
     'codex-gpt-5.1': 'GPT-5.1',
     // Cursor models (common ones)
     'cursor-auto': 'Cursor Auto',
-    'cursor-composer-1': 'Composer 1',
+    'cursor-composer-1.5': 'Composer 1.5',
     'cursor-gpt-5.2': 'GPT-5.2',
-    'cursor-gpt-5.1': 'GPT-5.1',
+    'cursor-gpt-5.3-codex': 'GPT-5.3 Codex',
+    'cursor-grok-code': 'Grok Code',
   };
   return displayNames[model] || model;
 }

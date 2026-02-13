@@ -47,6 +47,22 @@ fi
 chown -R automaker:automaker /home/automaker/.cache/opencode
 chmod -R 700 /home/automaker/.cache/opencode
 
+# Ensure Cursor CLI cache directory exists with correct permissions
+# cursor-agent uses NODE_COMPILE_CACHE=$HOME/.cache/cursor-compile-cache for faster startup
+# If docker exec runs as root, these dirs get created with root ownership,
+# breaking subsequent runs as the automaker user (silent exit code 1)
+if [ ! -d "/home/automaker/.cache/cursor-compile-cache" ]; then
+    mkdir -p /home/automaker/.cache/cursor-compile-cache
+fi
+chown -R automaker:automaker /home/automaker/.cache
+
+# Ensure Cursor config directory exists with correct permissions
+# cursor-agent may store config in ~/.config/cursor/
+if [ ! -d "/home/automaker/.config/cursor" ]; then
+    mkdir -p /home/automaker/.config/cursor
+fi
+chown -R automaker:automaker /home/automaker/.config
+
 # Ensure npm cache directory exists with correct permissions
 # This is needed for using npx to run MCP servers
 if [ ! -d "/home/automaker/.npm" ]; then

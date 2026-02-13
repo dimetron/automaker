@@ -6,7 +6,11 @@
  */
 
 import type { CursorModelId, LegacyCursorModelId } from './cursor-models.js';
-import { LEGACY_CURSOR_MODEL_MAP, CURSOR_MODEL_MAP } from './cursor-models.js';
+import {
+  LEGACY_CURSOR_MODEL_MAP,
+  CURSOR_MODEL_MAP,
+  DEPRECATED_CURSOR_MODEL_MAP,
+} from './cursor-models.js';
 import type { OpencodeModelId, LegacyOpencodeModelId } from './opencode-models.js';
 import { LEGACY_OPENCODE_MODEL_MAP, OPENCODE_MODEL_CONFIG_MAP } from './opencode-models.js';
 import type { ClaudeCanonicalId } from './model.js';
@@ -56,6 +60,11 @@ export function migrateModelId(legacyId: string | undefined | null): string {
     return legacyId;
   }
 
+  // Deprecated cursor- prefixed models (renamed/removed)
+  if (legacyId.startsWith('cursor-') && legacyId in DEPRECATED_CURSOR_MODEL_MAP) {
+    return DEPRECATED_CURSOR_MODEL_MAP[legacyId];
+  }
+
   // Legacy Cursor model ID (without prefix)
   if (isLegacyCursorModelId(legacyId)) {
     return LEGACY_CURSOR_MODEL_MAP[legacyId];
@@ -102,7 +111,12 @@ export function migrateCursorModelIds(ids: string[]): CursorModelId[] {
       return id as CursorModelId;
     }
 
-    // Legacy ID
+    // Deprecated cursor-prefixed model (renamed/removed)
+    if (id.startsWith('cursor-') && id in DEPRECATED_CURSOR_MODEL_MAP) {
+      return DEPRECATED_CURSOR_MODEL_MAP[id];
+    }
+
+    // Legacy ID (without prefix)
     if (isLegacyCursorModelId(id)) {
       return LEGACY_CURSOR_MODEL_MAP[id];
     }
@@ -184,7 +198,7 @@ export function migratePhaseModelEntry(
  *
  * When calling provider CLIs, we need to strip the provider prefix:
  * - 'cursor-auto' -> 'auto' (for Cursor CLI)
- * - 'cursor-composer-1' -> 'composer-1' (for Cursor CLI)
+ * - 'cursor-composer-1.5' -> 'composer-1.5' (for Cursor CLI)
  * - 'opencode-big-pickle' -> 'big-pickle' (for OpenCode CLI)
  *
  * Note: GPT models via Cursor keep the gpt- part: 'cursor-gpt-5.2' -> 'gpt-5.2'

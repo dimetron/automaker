@@ -67,11 +67,15 @@ export async function* spawnJSONLProcess(options: SubprocessOptions): AsyncGener
   let lastOutputTime = Date.now();
   let timeoutHandle: NodeJS.Timeout | null = null;
 
-  // Collect stderr for error reporting
+  // Queue for stderr chunks that will be yielded in the main loop
+  const stderrQueue: string[] = [];
+
+  // Collect stderr for error reporting and real-time streaming
   if (childProcess.stderr) {
     childProcess.stderr.on('data', (data: Buffer) => {
       const text = data.toString();
       stderrOutput += text;
+      stderrQueue.push(text);
       console.warn(`[SubprocessManager] stderr: ${text}`);
     });
   }
@@ -130,6 +134,15 @@ export async function* spawnJSONLProcess(options: SubprocessOptions): AsyncGener
       for await (const line of rl) {
         resetTimeout();
 
+        // Flush any queued stderr as real-time events before yielding stdout
+        while (stderrQueue.length > 0) {
+          const stderrText = stderrQueue.shift()!;
+          yield {
+            type: 'stderr',
+            text: stderrText,
+          };
+        }
+
         if (!line.trim()) continue;
 
         try {
@@ -172,6 +185,15 @@ export async function* spawnJSONLProcess(options: SubprocessOptions): AsyncGener
     });
   });
 
+  // Flush any remaining queued stderr events
+  while (stderrQueue.length > 0) {
+    const stderrText = stderrQueue.shift()!;
+    yield {
+      type: 'stderr',
+      text: stderrText,
+    };
+  }
+
   // Handle non-zero exit codes
   if (exitCode !== 0 && exitCode !== null) {
     const errorMessage = stderrOutput || `Process exited with code ${exitCode}`;
@@ -179,6 +201,8 @@ export async function* spawnJSONLProcess(options: SubprocessOptions): AsyncGener
     yield {
       type: 'error',
       error: errorMessage,
+      exitCode,
+      stderr: stderrOutput,
     };
   }
 

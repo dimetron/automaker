@@ -1,6 +1,5 @@
 # Automaker Docker Compose
-# Runs Automaker in complete isolation from your host filesystem.
-# The container cannot access any files on your laptop - only Docker-managed volumes.
+# Runs Automaker with bind-mounted volumes under ./volumes/ for easy access and backup.
 #
 # Usage:
 #   docker-compose up -d
@@ -52,6 +51,10 @@ services:
       # Note: cursor-agent stores its OAuth tokens separately from Cursor IDE
       - CURSOR_AUTH_TOKEN=${CURSOR_AUTH_TOKEN:-}
 
+      # Optional - Cursor API key for cursor-agent authentication
+      # Set this if using cursor-agent as provider (avoids 'agent login' inside container)
+      - CURSOR_API_KEY=${CURSOR_API_KEY:-}
+
       # Optional - authentication, one will generate if left blank
       - AUTOMAKER_API_KEY=${AUTOMAKER_API_KEY:-}
 
@@ -75,6 +78,10 @@ services:
       # This volume persists data between restarts but is container-managed
       - automaker-data:/data
 
+      # Persist projects across container recreations
+      # Without this, cloned repos are lost when the container is recreated
+      - automaker-projects:/projects
+
       # Persist Claude CLI OAuth session keys across container restarts
       # This allows 'claude login' authentication to persist between restarts
       - automaker-claude-config:/home/automaker/.claude
@@ -93,9 +100,8 @@ services:
       # Persist OpenCode cache directory (contains version file and other cache data)
       - automaker-opencode-cache:/home/automaker/.cache/opencode
 
-      # NO host directory mounts - container cannot access your laptop files
-      # If you need to work on a project, create it INSIDE the container
-      # or use a separate docker-compose override file
+      # SSH keys for git operations inside the container
+      - ./volumes/ssh:/home/automaker/.ssh:ro
 
     # Security: Server runs as non-root user (already set in Dockerfile)
     # Security: No privileged mode
@@ -103,6 +109,11 @@ services:
     # Security: No host filesystem mounts
 
 volumes:
+  automaker-projects:
+    name: automaker-projects
+    # Named volume for cloned project repositories
+    # Persists across container recreations so projects are not lost
+
   automaker-data:
     name: automaker-data
     # Named volume - completely isolated from host filesystem

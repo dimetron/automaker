@@ -471,8 +471,43 @@ export class CursorProvider extends CliProvider {
         };
       }
 
-      default:
+      default: {
+        // Handle subprocess-level events (error, stderr) that aren't Cursor JSONL events
+        const rawEvent = event as {
+          type: string;
+          error?: string;
+          text?: string;
+          stderr?: string;
+          exitCode?: number;
+        };
+
+        if (rawEvent.type === 'error') {
+          // Subprocess error (non-zero exit, parse failure, etc.)
+          return {
+            type: 'error',
+            error: rawEvent.error || 'Unknown subprocess error',
+          };
+        }
+
+        if (rawEvent.type === 'stderr') {
+          // Real-time stderr output from the subprocess
+          // Surface as an assistant message so it appears in the UI output
+          return {
+            type: 'assistant',
+            message: {
+              role: 'assistant',
+              content: [
+                {
+                  type: 'text',
+                  text: `[stderr] ${rawEvent.text || ''}`,
+                },
+              ],
+            },
+          };
+        }
+
         return null;
+      }
     }
   }
 

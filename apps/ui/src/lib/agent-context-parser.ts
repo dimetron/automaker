@@ -27,7 +27,7 @@ export interface AgentTaskInfo {
 /**
  * Default model used by the feature executor
  */
-export const DEFAULT_MODEL = 'claude-opus-4-5-20251101';
+export const DEFAULT_MODEL = 'claude-opus-4-6';
 
 /**
  * Formats a model name for display
@@ -50,13 +50,14 @@ export function formatModelName(model: string): string {
 
   // Cursor models
   if (model === 'cursor-auto' || model === 'auto') return 'Cursor Auto';
-  if (model === 'cursor-composer-1' || model === 'composer-1') return 'Composer 1';
+  if (model === 'cursor-composer-1.5' || model === 'composer-1.5') return 'Composer 1.5';
+  if (model === 'cursor-composer-1' || model === 'composer-1') return 'Composer 1'; // legacy
   if (model.startsWith('cursor-sonnet')) return 'Cursor Sonnet';
   if (model.startsWith('cursor-opus')) return 'Cursor Opus';
   if (model.startsWith('cursor-gpt')) return model.replace('cursor-', '').replace('gpt-', 'GPT-');
   if (model.startsWith('cursor-gemini'))
     return model.replace('cursor-', 'Cursor ').replace('gemini', 'Gemini');
-  if (model.startsWith('cursor-grok')) return 'Cursor Grok';
+  if (model.startsWith('cursor-grok')) return 'Cursor Grok Code';
 
   // Default: split by dash and capitalize
   return model.split('-').slice(1, 3).join(' ');
