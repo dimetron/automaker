@@ -45,6 +45,7 @@ export type EventType =
   | 'worktree:init-completed'
   | 'dev-server:started'
   | 'dev-server:output'
+  | 'dev-server:url-detected'
   | 'dev-server:stopped'
   | 'test-runner:started'
   | 'test-runner:progress'

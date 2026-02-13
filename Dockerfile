@@ -90,6 +90,21 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf gh.tar.gz gh_${GH_VERSION}_linux_${GH_ARCH} \
     && rm -rf /var/lib/apt/lists/*
 
+# Install Go SDK (multi-arch)
+RUN GO_VERSION="1.26.0" \
+    && ARCH=$(uname -m) \
+    && case "$ARCH" in \
+        x86_64) GO_ARCH="amd64" ;; \
+        aarch64|arm64) GO_ARCH="arm64" ;; \
+        *) echo "Unsupported architecture: $ARCH" && exit 1 ;; \
+    esac \
+    && curl -L "https://go.dev/dl/go${GO_VERSION}.linux-${GO_ARCH}.tar.gz" -o go.tar.gz \
+    && tar -C /usr/local -xzf go.tar.gz \
+    && rm go.tar.gz
+ENV PATH="/usr/local/go/bin:${PATH}"
+ENV GOPATH="/home/automaker/go"
+ENV PATH="${GOPATH}/bin:${PATH}"
+
 # Install Claude CLI globally (available to all users via npm global bin)
 RUN npm install -g @anthropic-ai/claude-code
 
