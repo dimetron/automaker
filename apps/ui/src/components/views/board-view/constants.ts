@@ -140,7 +140,7 @@ export function getPipelineInsertIndex(): number {
  * Check if a status is a pipeline status
  */
 export function isPipelineStatus(status: string): boolean {
-  return status.startsWith('pipeline_');
+  return typeof status === 'string' && status.startsWith('pipeline_');
 }
 
 /**

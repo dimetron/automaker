@@ -109,6 +109,7 @@ export const KanbanCard = memo(function KanbanCard({
     }))
   );
   const [isLifted, setIsLifted] = useState(false);
+  const featureStatus = feature.status ?? 'backlog';
 
   useLayoutEffect(() => {
     if (isOverlay) {
@@ -120,11 +121,11 @@ export const KanbanCard = memo(function KanbanCard({
 
   const isDraggable =
     !isSelectionMode &&
-    (feature.status === 'backlog' ||
-      feature.status === 'waiting_approval' ||
-      feature.status === 'verified' ||
-      feature.status.startsWith('pipeline_') ||
-      (feature.status === 'in_progress' && !isCurrentAutoTask));
+    (featureStatus === 'backlog' ||
+      featureStatus === 'waiting_approval' ||
+      featureStatus === 'verified' ||
+      featureStatus.startsWith('pipeline_') ||
+      (featureStatus === 'in_progress' && !isCurrentAutoTask));
   const {
     attributes,
     listeners,
@@ -138,7 +139,7 @@ export const KanbanCard = memo(function KanbanCard({
   // Make the card a drop target for creating dependency links
   // All non-completed cards can be link targets to allow flexible dependency creation
   // (completed features are excluded as they're already done)
-  const isDroppable = !isOverlay && feature.status !== 'completed' && !isSelectionMode;
+  const isDroppable = !isOverlay && featureStatus !== 'completed' && !isSelectionMode;
   const { setNodeRef: setDroppableRef, isOver } = useDroppable({
     id: `card-drop-${feature.id}`,
     disabled: !isDroppable,
@@ -164,7 +165,7 @@ export const KanbanCard = memo(function KanbanCard({
   const cardStyle = getCardBorderStyle(cardBorderEnabled, cardBorderOpacity);
 
   // Only allow selection for features matching the selection target
-  const isSelectable = isSelectionMode && feature.status === selectionTarget;
+  const isSelectable = isSelectionMode && featureStatus === selectionTarget;
 
   const wrapperClasses = cn(
     'relative select-none outline-none touch-none transition-transform duration-200 ease-out',

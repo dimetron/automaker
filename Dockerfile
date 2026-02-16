@@ -105,6 +105,16 @@ ENV PATH="/usr/local/go/bin:${PATH}"
 ENV GOPATH="/home/automaker/go"
 ENV PATH="${GOPATH}/bin:${PATH}"
 
+# Install Python uv (fast Python package manager, multi-arch)
+RUN curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh
+
+# Install Docker CLI (client only, for Docker-out-of-Docker via mounted socket)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    docker.io \
+    && rm -rf /var/lib/apt/lists/*
+
+
+
 # Install Claude CLI globally (available to all users via npm global bin)
 RUN npm install -g @anthropic-ai/claude-code
 
@@ -118,10 +128,25 @@ RUN groupadd -o -g ${GID} automaker && \
     chown -R automaker:automaker /home/automaker && \
     chmod 700 /home/automaker/.cursor
 
+# Install arkade and DevOps/K8s toolchain (as root for /usr/local/bin writes)
+RUN curl -sLS https://get.arkade.dev | /bin/bash
+RUN arkade get jq \
+    && arkade get fzf \
+    && arkade get k9s \
+    && arkade get kind \
+    && arkade get helm \
+    && arkade get dagger \
+    && arkade get kubectl \
+    && arkade get kustomize \
+    && arkade get istioctl \
+    && arkade get crane
+
 # Install Cursor CLI as the automaker user
 # Set HOME explicitly and install to /home/automaker/.local/bin/
 USER automaker
 ENV HOME=/home/automaker
+ENV PATH="/home/automaker/.local/bin:${PATH}"
+
 RUN curl https://cursor.com/install -fsS | bash && \
     echo "=== Checking Cursor CLI installation ===" && \
     ls -la /home/automaker/.local/bin/ && \
@@ -145,7 +170,7 @@ RUN echo 'export PATH="/home/automaker/.local/bin:$PATH"' >> /home/automaker/.ba
     chown automaker:automaker /home/automaker/.bashrc
 
 # Also add to root's .bashrc since docker exec defaults to root
-RUN echo 'export PATH="/home/automaker/.local/bin:$PATH"' >> /root/.bashrc
+RUN echo 'export PATH="/home/automaker/.local/bin:$PATH"' >> /home/automaker/.bashrc
 
 WORKDIR /app
 

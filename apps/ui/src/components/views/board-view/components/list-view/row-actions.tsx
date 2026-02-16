@@ -249,6 +249,7 @@ export const RowActions = memo(function RowActions({
   className,
 }: RowActionsProps) {
   const [internalOpen, setInternalOpen] = useState(false);
+  const featureStatus = feature.status ?? 'backlog';
 
   // Use controlled or uncontrolled state
   const open = isOpen ?? internalOpen;
@@ -384,7 +385,7 @@ export const RowActions = memo(function RowActions({
           )}
 
           {/* Backlog actions */}
-          {!isCurrentAutoTask && feature.status === 'backlog' && (
+          {!isCurrentAutoTask && featureStatus === 'backlog' && (
             <>
               <MenuItem icon={Edit} label="Edit" onClick={withClose(handlers.onEdit)} />
               {feature.planSpec?.content && handlers.onViewPlan && (
@@ -416,7 +417,7 @@ export const RowActions = memo(function RowActions({
           )}
 
           {/* In Progress actions */}
-          {!isCurrentAutoTask && feature.status === 'in_progress' && (
+          {!isCurrentAutoTask && featureStatus === 'in_progress' && (
             <>
               {handlers.onViewOutput && (
                 <MenuItem
@@ -467,7 +468,7 @@ export const RowActions = memo(function RowActions({
           )}
 
           {/* Waiting Approval actions */}
-          {!isCurrentAutoTask && feature.status === 'waiting_approval' && (
+          {!isCurrentAutoTask && featureStatus === 'waiting_approval' && (
             <>
               {handlers.onViewOutput && (
                 <MenuItem
@@ -513,7 +514,7 @@ export const RowActions = memo(function RowActions({
           )}
 
           {/* Verified actions */}
-          {!isCurrentAutoTask && feature.status === 'verified' && (
+          {!isCurrentAutoTask && featureStatus === 'verified' && (
             <>
               {handlers.onViewOutput && (
                 <MenuItem
@@ -564,7 +565,7 @@ export const RowActions = memo(function RowActions({
           )}
 
           {/* Pipeline status actions (generic fallback) */}
-          {!isCurrentAutoTask && feature.status.startsWith('pipeline_') && (
+          {!isCurrentAutoTask && featureStatus.startsWith('pipeline_') && (
             <>
               {handlers.onViewOutput && (
                 <MenuItem
